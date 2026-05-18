@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from miniedge.schemas.enums import ClientTier, LiquidityTier
+from miniedge.schemas.enums import ClientTier, HedgeType, LiquidityTier
 
 
 class ConfigModel(BaseModel):
@@ -157,6 +157,11 @@ class RFQSettings(ConfigModel):
     client_tier_multipliers: dict[ClientTier, float]
     timeout_scan_ms: int = Field(gt=0)
 
+    @property
+    def quote_validity_ms(self) -> int:
+        """Alias used by RFQ gateway wording and docs."""
+        return self.validity_ms
+
 
 class AMMSettings(ConfigModel):
     """Execution-layer controls for venue latency, quote lifecycle, and flow agents."""
@@ -185,8 +190,12 @@ class BookingSettings(ConfigModel):
     """Booking controls for validation and persistence."""
 
     fat_finger_bps: float = Field(gt=0)
+    price_band_bps: float = Field(gt=0)
+    max_clip_size_by_tier: dict[LiquidityTier, int]
     settlement_currencies: tuple[str, ...]
     sqlite_path: str
+    hedge_mode: HedgeType
+    recognised_venues: tuple[str, ...]
 
 
 class RiskSettings(ConfigModel):

@@ -37,13 +37,13 @@ def main() -> None:
         )
         for tier in LiquidityTier
     }
-    print("MiniEdge M3 health")
+    print("MiniEdge M4 health")
     print(f"scenario={args.scenario} seed={args.seed} minutes={args.minutes} speed={args.speed}")
     print(f"etfs={len(refdata.instruments())} clients={len(refdata.clients())}")
     print(f"tier_counts={tier_counts}")
     print(f"tick_rate_hz={settings.market_data.tick_rate_hz}")
     print(f"rfq_validity_ms={settings.rfq.validity_ms}")
-    print("status=ready_for_m4_rfq_booking_validation")
+    print("status=ready_for_m5_risk_inventory_feedback")
 
 
 if __name__ == "__main__":

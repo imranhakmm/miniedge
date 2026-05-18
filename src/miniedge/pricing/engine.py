@@ -95,6 +95,13 @@ class PricingEngine:
         """Return a copy of the latest iNAV per ETF for demo inspection."""
         return dict(self._latest_inav)
 
+    def fair_value(self, etf: str) -> float:
+        """Return the latest fair value used for quotes and RFQ last-look."""
+        context = self._latest_quote_context.get(etf)
+        if context is None:
+            raise KeyError(f"no fair value available: {etf}")
+        return context.fair_value
+
     @property
     def latest_signals(self) -> dict[str, CreationRedemptionSignal]:
         """Return a copy of the latest create/redeem signal per ETF."""

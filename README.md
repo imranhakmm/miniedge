@@ -7,16 +7,17 @@ Board blotter all run locally with deterministic synthetic data.
 
 ## Current Milestone
 
-M3 builds the AMM execution layer:
+M4 builds the RFQ and booking layer:
 
-- A price-time priority limit order book with FIFO levels, partial fills, market walks, and cancels.
-- A venue service that turns desk fills into `Trade` messages on the shared bus.
-- An AMM quoting service with cancel-replace and stale-quote pulls.
-- Deterministic noise and informed flow agents for spread capture and adverse-selection demos.
-- Bus-driven demos via `make pricing-demo` and `make amm-demo`.
+- A FastAPI RFQ gateway with quote lifecycle, expiry, explicit reject, accept, and last-look.
+- RFQ trades emitted on the shared `trades` topic with end-to-end correlation IDs.
+- A composable booking validation chain with one small check per control.
+- SQLite persistence for booked trades, booking exceptions, and hedge instructions.
+- Basket hedge generation for booked ETF trades.
+- Bus-driven demos via `make pricing-demo`, `make amm-demo`, and `make rfq-demo`.
 
-Later milestones add the RFQ gateway, booking/validation, risk feedback, client
-simulation, the Streamlit blotter, scenario harness, and analytics reports.
+Later milestones add risk feedback, client simulation, the Streamlit blotter,
+scenario harness, and analytics reports.
 
 ## Quick Start
 
@@ -26,6 +27,7 @@ make test
 make lint
 make pricing-demo
 make amm-demo
+make rfq-demo
 ```
 
 ## Scenario Menu

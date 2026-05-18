@@ -83,11 +83,14 @@ class RFQStatus(StrEnum):
     LASTLOOK_REJECT = "LASTLOOK_REJECT"
 
 
-class RFQDecision(StrEnum):
+class RFQAction(StrEnum):
     """Client decision on a live RFQ quote."""
 
     ACCEPT = "ACCEPT"
     REJECT = "REJECT"
+
+
+RFQDecision = RFQAction
 
 
 class BookingStatus(StrEnum):

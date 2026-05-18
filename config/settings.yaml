@@ -61,8 +61,15 @@ amm:
   flow_max_size: 12000
 booking:
   fat_finger_bps: 75.0
+  price_band_bps: 75.0
+  max_clip_size_by_tier:
+    tier_1: 750000
+    tier_2: 250000
+    tier_3: 90000
   settlement_currencies: [USD, EUR, GBP, JPY, CAD, AUD]
   sqlite_path: data/miniedge.sqlite
+  hedge_mode: BASKET
+  recognised_venues: [MINI-X, RFQ]
 risk:
   publish_interval_ms: 250
   desk_loss_limit: 250000.0

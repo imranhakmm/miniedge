@@ -40,7 +40,7 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-miniedge = ["py.typed"]
+miniedge = ["py.typed", "booking/schema.sql"]
 
 [tool.pytest.ini_options]
 addopts = "-q --cov=miniedge --cov-report=term-missing"

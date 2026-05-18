@@ -17,7 +17,7 @@ class Order(EventEnvelope):
     etf: str
     side: Side
     price: float | None = Field(default=None, gt=0)
-    quantity: int = Field(gt=0)
+    quantity: int
     order_type: OrderType
     tif: TimeInForce
     agent_id: str
@@ -78,7 +78,7 @@ class Trade(EventEnvelope):
     trade_id: str
     etf: str
     side: Side
-    quantity: int = Field(gt=0)
+    quantity: int
     price: float = Field(gt=0)
     currency: str = Field(min_length=3, max_length=3)
     channel: TradeChannel

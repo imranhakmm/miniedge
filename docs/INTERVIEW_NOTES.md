@@ -77,3 +77,24 @@
 
 26. **Where does venue latency bite?**
     `VenueSimulator` delays order and cancel application by `amm.venue_latency_ms`. In that gap, fast flow can interact with a quote the AMM intended to cancel.
+
+27. **How is RFQ pricing different from AMM pricing?**
+    RFQs call the pricing engine's synchronous `price_rfq`, which adds size impact and client-tier multipliers. AMM quotes are continuous venue quotes with default clip size and inventory skew.
+
+28. **What does last-look protect against, and why is it controversial?**
+    It protects the desk from a client accepting a stale quote after fair value moved. Clients dislike asymmetric last-look, so MiniEdge uses a transparent tolerance and applies it mechanically inside a short validity window.
+
+29. **How does the validation chain stay extensible?**
+    Each check in `booking/validation.py` is an independent object returning `ValidationResult`. The chain is just ordered composition, so new controls can be inserted without rewriting existing checks.
+
+30. **Why short-circuit validation on first failure?**
+    The first failure gives operations a clear primary reason, avoids misleading downstream checks, and mirrors how booking exception queues are usually triaged.
+
+31. **Why SQLAlchemy Core for booking persistence?**
+    Booking is explicit event persistence, not object navigation. SQLAlchemy Core keeps inserts and schema intent visible while avoiding ORM lifecycle magic.
+
+32. **Basket hedge or futures proxy?**
+    Basket hedging offsets ETF risk with one constituent leg per basket member and minimal residual delta. Futures proxy is simpler and cheaper operationally but leaves basis/residual risk.
+
+33. **How is an RFQ traced end to end?**
+    The `correlation_id` flows from `RFQRequest` to `RFQResponse`, `RFQDecision`, `RFQOutcome`, RFQ `Trade`, `BookingResult`, and `HedgeInstruction`.

@@ -1,7 +1,7 @@
 """Shared pydantic contracts for every MiniEdge service."""
 
 from miniedge.schemas.base import EventEnvelope, LatencyStamp, VersionedModel
-from miniedge.schemas.booking import BookingResult, HedgeInstruction, ValidationResult
+from miniedge.schemas.booking import BookingResult, HedgeInstruction, HedgeLeg, ValidationResult
 from miniedge.schemas.config import (
     AMMSettings,
     ClientConfig,
@@ -20,7 +20,7 @@ from miniedge.schemas.enums import (
     OrderState,
     OrderType,
     QuoteSide,
-    RFQDecision,
+    RFQAction,
     RFQStatus,
     Side,
     TimeInForce,
@@ -34,7 +34,13 @@ from miniedge.schemas.pricing import (
     RFQPriceResult,
     SpreadBreakdown,
 )
-from miniedge.schemas.rfq import RFQDecisionRequest, RFQRequest, RFQResponse
+from miniedge.schemas.rfq import (
+    RFQDecision,
+    RFQDecisionRequest,
+    RFQOutcome,
+    RFQRequest,
+    RFQResponse,
+)
 from miniedge.schemas.risk import InventoryState, PositionSnapshot
 from miniedge.schemas.trading import BookLevel, BookSnapshot, CancelOrder, Order, OrderEvent, Trade
 
@@ -53,6 +59,7 @@ __all__ = [
     "EventEnvelope",
     "FxRate",
     "HedgeInstruction",
+    "HedgeLeg",
     "HedgeType",
     "INAVSnapshot",
     "InstrumentConfig",
@@ -69,8 +76,10 @@ __all__ = [
     "PositionSnapshot",
     "Quote",
     "QuoteSide",
+    "RFQAction",
     "RFQDecision",
     "RFQDecisionRequest",
+    "RFQOutcome",
     "RFQPriceResult",
     "RFQRequest",
     "RFQResponse",

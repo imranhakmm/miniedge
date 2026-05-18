@@ -88,3 +88,30 @@ The AMM service subscribes to `pricing.quotes`, cancels old bid/ask orders, and
 posts refreshed desk limits. It also pulls live orders when the quote validity
 window expires or iNAV staleness breaches the configured threshold. Venue latency
 is simulated with `amm.venue_latency_ms`, making stale-quote exposure visible.
+
+## M4 RFQ + Booking
+
+The RFQ gateway in `src/miniedge/rfq/gateway.py` is a FastAPI-friendly service with
+an in-process quote store. The lifecycle is `QUOTED` until a client decision or
+expiry; terminal states are `ACCEPTED`, `REJECTED`, `EXPIRED`, and
+`LASTLOOK_REJECT`. On accept, the gateway rechecks current fair value against the
+fair value captured at quote time. If the move is outside the configured tolerance,
+no trade is emitted. This protects the desk from stale quote pick-off, but MiniEdge
+keeps it symmetric and deterministic because real clients dislike asymmetric,
+opaque last-look.
+
+`src/miniedge/booking/validation.py` implements the ordered validation chain. Each
+check is a small object with a `name` and `validate` method, so adding controls is
+composition rather than editing a god function. The chain short-circuits on first
+failure, which gives the blotter and support team a single primary rejection reason
+and avoids doing downstream checks on already-invalid trades.
+
+`src/miniedge/booking/store.py` applies `schema.sql` to SQLite using SQLAlchemy
+Core. The schema has `trades`, `booking_exceptions`, and `hedge_instructions`.
+Booked trades and rejected trades are both persisted with payload JSON and
+correlation ids so M6 analytics and the Edge Board can query a single store.
+
+`src/miniedge/booking/hedging.py` generates hedge instructions after successful
+booking. The default basket hedge creates one constituent leg per ETF basket member,
+opposite the desk's ETF risk. A futures-proxy mode is available in config and records
+residual delta explicitly.
