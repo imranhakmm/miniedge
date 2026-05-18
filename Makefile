@@ -1,4 +1,4 @@
-.PHONY: install test lint demo pricing-demo blotter clean
+.PHONY: install test lint demo pricing-demo amm-demo blotter clean
 
 install:
 	@if command -v uv >/dev/null 2>&1; then uv sync --extra dev; else python3 -m pip install -e ".[dev]"; fi
@@ -15,6 +15,9 @@ demo:
 
 pricing-demo:
 	@if command -v uv >/dev/null 2>&1; then PYTHONPATH=src uv run python scripts/run_pricing_demo.py --seed 7 --steps 8 --speed 500; else PYTHONPATH=src python3 scripts/run_pricing_demo.py --seed 7 --steps 8 --speed 500; fi
+
+amm-demo:
+	@if command -v uv >/dev/null 2>&1; then PYTHONPATH=src uv run python scripts/run_amm_demo.py --seed 7 --steps 20 --speed 500; else PYTHONPATH=src python3 scripts/run_amm_demo.py --seed 7 --steps 20 --speed 500; fi
 
 blotter:
 	@if command -v uv >/dev/null 2>&1; then PYTHONPATH=src uv run streamlit run ui/blotter_app.py; else PYTHONPATH=src python3 -m streamlit run ui/blotter_app.py; fi

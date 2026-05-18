@@ -59,3 +59,21 @@
 
 20. **How are AP creation/redemption economics represented?**
     `compute_creation_redemption_signal` compares ETF tape mid to iNAV in basis points, subtracts AP fees plus basket execution cost, and emits `CREATE`, `REDEEM`, or `NONE` with estimated edge.
+
+21. **How is price-time priority implemented?**
+    `LimitOrderBook` keeps sorted bid/ask price levels and a FIFO deque per level. The best price matches first, and equal-price orders fill in arrival sequence.
+
+22. **Why does modify lose queue position?**
+    The AMM service implements quote refresh as cancel plus new order. That is how many venues treat meaningful amendments, so a refreshed quote gives up its old FIFO priority.
+
+23. **How does the desk lose to informed flow?**
+    `SyntheticFlowGenerator` can look ahead on the synthetic factor path. If fair value has moved before the desk cancel lands, informed market orders can hit a stale bid or lift a stale ask, producing worse edge versus fair value.
+
+24. **How do cancel-replace and stale pulls protect the desk?**
+    `AMMQuotingService` cancels old bid/ask orders before posting new ones and runs a stale-quote puller that removes resting orders once validity expires or staleness is excessive.
+
+25. **Why does the AMM service hold no positions?**
+    It owns quote lifecycle only. Trades are emitted by the venue, then later Booking and Risk will validate, persist, aggregate inventory, and feed skew back into pricing.
+
+26. **Where does venue latency bite?**
+    `VenueSimulator` delays order and cancel application by `amm.venue_latency_ms`. In that gap, fast flow can interact with a quote the AMM intended to cancel.

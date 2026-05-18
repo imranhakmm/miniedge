@@ -158,6 +158,29 @@ class RFQSettings(ConfigModel):
     timeout_scan_ms: int = Field(gt=0)
 
 
+class AMMSettings(ConfigModel):
+    """Execution-layer controls for venue latency, quote lifecycle, and flow agents."""
+
+    venue_latency_ms: int = Field(ge=0)
+    book_depth: int = Field(gt=0)
+    stale_check_interval_ms: int = Field(gt=0)
+    max_quote_staleness_ms: int = Field(gt=0)
+    noise_order_probability: float = Field(ge=0, le=1)
+    noise_market_order_ratio: float = Field(ge=0, le=1)
+    informed_order_probability: float = Field(ge=0, le=1)
+    informed_lookahead_steps: int = Field(gt=0)
+    informed_move_threshold_bps: float = Field(ge=0)
+    flow_min_size: int = Field(gt=0)
+    flow_max_size: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def size_range_must_be_ordered(self) -> "AMMSettings":
+        """Validate synthetic flow size bounds."""
+        if self.flow_max_size < self.flow_min_size:
+            raise ValueError("flow_max_size must be >= flow_min_size")
+        return self
+
+
 class BookingSettings(ConfigModel):
     """Booking controls for validation and persistence."""
 
@@ -185,6 +208,7 @@ class Settings(ConfigModel):
     market_data: MarketDataSettings
     spread: SpreadSettings
     rfq: RFQSettings
+    amm: AMMSettings
     booking: BookingSettings
     risk: RiskSettings
     latency: LatencySettings

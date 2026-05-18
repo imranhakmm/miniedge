@@ -59,3 +59,32 @@ so the M6 Edge Board can explain why a market widened or shifted.
 
 Fair value differs from iNAV by a bounded market-factor drift adjustment. This is
 not a prediction engine; it is a modest stale-basket correction capped in config.
+
+## M3 Execution Layer
+
+The execution layer lives in `src/miniedge/amm`. `matching.py` implements one
+limit order book per ETF with bids sorted descending, asks sorted ascending, and a
+FIFO queue at every price level. Orders match by strict price-time priority. Fills
+execute at the passive resting order's price, support partial fills on both sides,
+and market orders walk levels until filled or the book is exhausted.
+
+Modify is deliberately implemented as cancel plus new order through
+`AMMQuotingService`. That is realistic: changing a quote loses time priority,
+which is why desks care about cancel/replace latency and queue position.
+
+`VenueSimulator` consumes desk and client orders, publishes `OrderEvent` lifecycle
+messages, emits `BookSnapshot` depth, and creates `Trade` messages whenever a fill
+involves a desk order. Trades are stamped with latest pricing fair value so the demo
+can show immediate spread capture versus adverse selection.
+
+The flow model in `flow.py` has two families. Noise agents submit mostly market
+orders with no view and tend to pay the spread. Informed agents look ahead on the
+synthetic market-factor path; when the expected move exceeds a threshold they buy
+before rises or sell before falls. If they hit an old desk quote after fair value
+moved, the desk's edge versus fair value is worse, which is the adverse-selection
+story in miniature.
+
+The AMM service subscribes to `pricing.quotes`, cancels old bid/ask orders, and
+posts refreshed desk limits. It also pulls live orders when the quote validity
+window expires or iNAV staleness breaches the configured threshold. Venue latency
+is simulated with `amm.venue_latency_ms`, making stale-quote exposure visible.

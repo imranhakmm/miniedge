@@ -239,6 +239,8 @@ class PricingEngine:
             snapshot = calculation.snapshot
             self._latest_inav[snapshot.etf] = snapshot
             snapshots.append(snapshot)
+            if not snapshot.is_complete:
+                continue
             quote = self._quote_from_calculation(calculation)
             quotes.append(quote)
             tape_tick = self._latest_tape.get(snapshot.etf)

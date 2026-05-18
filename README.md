@@ -7,16 +7,16 @@ Board blotter all run locally with deterministic synthetic data.
 
 ## Current Milestone
 
-M2 builds the market-data and pricing core:
+M3 builds the AMM execution layer:
 
-- Deterministic correlated constituent and FX ticks from a seeded factor model.
-- Synthetic ETF tape prices with a mean-reverting premium/discount process.
-- Incremental ETF iNAV revaluation with FX conversion and staleness metrics.
-- Fair value, decomposed quote spreads, inventory skew wiring, RFQ pricing, and AP create/redeem signals.
-- A bus-driven pricing demo via `make pricing-demo`.
+- A price-time priority limit order book with FIFO levels, partial fills, market walks, and cancels.
+- A venue service that turns desk fills into `Trade` messages on the shared bus.
+- An AMM quoting service with cancel-replace and stale-quote pulls.
+- Deterministic noise and informed flow agents for spread capture and adverse-selection demos.
+- Bus-driven demos via `make pricing-demo` and `make amm-demo`.
 
-Later milestones add AMM venue simulation, RFQ gateway, booking, risk feedback,
-client simulation, the Streamlit blotter, scenario harness, and analytics reports.
+Later milestones add the RFQ gateway, booking/validation, risk feedback, client
+simulation, the Streamlit blotter, scenario harness, and analytics reports.
 
 ## Quick Start
 
@@ -25,6 +25,7 @@ make install
 make test
 make lint
 make pricing-demo
+make amm-demo
 ```
 
 ## Scenario Menu

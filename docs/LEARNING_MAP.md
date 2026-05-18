@@ -3,9 +3,9 @@
 | Interview responsibility | MiniEdge evidence |
 | --- | --- |
 | Platform development and engineering | Shared contracts in `src/miniedge/schemas`, bus abstractions in `src/miniedge/bus`, and typed config/refdata loading in `src/miniedge/refdata`. |
-| AMM and RFQ pricing workflows | `src/miniedge/pricing/engine.py` emits two-way `Quote` messages and exposes synchronous RFQ pricing; `src/miniedge/pricing/spread.py` decomposes base, vol, size, and inventory terms. |
+| AMM and RFQ pricing workflows | `src/miniedge/pricing/engine.py` emits executable quotes; `src/miniedge/amm/service.py` posts/cancel-replaces them in the venue; `src/miniedge/amm/flow.py` drives noise and informed flow. |
 | Distributed/client-server architecture | Redis pub/sub and in-process bus implementations share the `AbstractBus` contract. FastAPI services arrive in later milestones. |
-| Trading workflow and system design | `src/miniedge/marketdata/service.py` publishes synthetic ticks/FX/tape; `src/miniedge/pricing/inav.py` performs incremental basket valuation; `src/miniedge/pricing/signals.py` models AP create/redeem economics. |
+| Trading workflow and system design | `src/miniedge/amm/matching.py` implements price-time matching; `src/miniedge/amm/venue.py` emits order events, book snapshots, and AMM trades; pricing still comes from `src/miniedge/pricing`. |
 | ETF Blotter / Edge Board | `ui/blotter_app.py` is reserved for the Streamlit board and will read the same schema contracts. |
 | Agile delivery with traders/quants | Milestone structure keeps each vertical slice demonstrable and testable. |
 | Reusable frameworks | Refdata repositories, settings models, latency helpers, and bus abstractions are service-neutral. |

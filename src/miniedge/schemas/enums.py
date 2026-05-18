@@ -34,6 +34,30 @@ class Side(StrEnum):
     SELL = "SELL"
 
 
+class OrderType(StrEnum):
+    """Venue order type."""
+
+    LIMIT = "LIMIT"
+    MARKET = "MARKET"
+
+
+class TimeInForce(StrEnum):
+    """Order time-in-force instruction."""
+
+    DAY = "DAY"
+    IOC = "IOC"
+
+
+class OrderState(StrEnum):
+    """Venue lifecycle state for an order."""
+
+    ACCEPTED = "ACCEPTED"
+    PARTIALLY_FILLED = "PARTIALLY_FILLED"
+    FILLED = "FILLED"
+    CANCELLED = "CANCELLED"
+    REJECTED = "REJECTED"
+
+
 class QuoteSide(StrEnum):
     """Side of the market made by the desk."""
 

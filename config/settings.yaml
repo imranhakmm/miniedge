@@ -47,6 +47,18 @@ rfq:
     tier_2: 1.00
     tier_3: 1.35
   timeout_scan_ms: 250
+amm:
+  venue_latency_ms: 2
+  book_depth: 5
+  stale_check_interval_ms: 50
+  max_quote_staleness_ms: 1500
+  noise_order_probability: 0.45
+  noise_market_order_ratio: 0.75
+  informed_order_probability: 0.22
+  informed_lookahead_steps: 3
+  informed_move_threshold_bps: 0.05
+  flow_min_size: 1000
+  flow_max_size: 12000
 booking:
   fat_finger_bps: 75.0
   settlement_currencies: [USD, EUR, GBP, JPY, CAD, AUD]
