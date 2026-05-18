@@ -94,10 +94,28 @@ class MarketDataSettings(ConfigModel):
     """Synthetic feed controls for correlated constituent ticks and FX."""
 
     tick_rate_hz: float = Field(gt=0)
+    trading_day_seconds: float = Field(gt=0)
     drift_bps_per_day: float
     market_vol_bps_per_sqrt_day: float = Field(gt=0)
     idiosyncratic_vol_bps_per_sqrt_day: float = Field(gt=0)
+    beta_min: float = Field(gt=0)
+    beta_max: float = Field(gt=0)
+    idiosyncratic_vol_min_bps: float = Field(gt=0)
+    idiosyncratic_vol_max_bps: float = Field(gt=0)
+    fx_vol_bps_per_sqrt_day: float = Field(gt=0)
     default_spread_bps: float = Field(gt=0)
+    etf_tape_spread_bps: float = Field(gt=0)
+    etf_premium_mean_reversion: float = Field(gt=0)
+    etf_premium_vol_bps_per_sqrt_day: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def ranges_must_be_ordered(self) -> "MarketDataSettings":
+        """Validate deterministic beta and idiosyncratic-vol generation ranges."""
+        if self.beta_max < self.beta_min:
+            raise ValueError("beta_max must be greater than or equal to beta_min")
+        if self.idiosyncratic_vol_max_bps < self.idiosyncratic_vol_min_bps:
+            raise ValueError("idiosyncratic_vol_max_bps must be >= idiosyncratic_vol_min_bps")
+        return self
 
 
 class SpreadSettings(ConfigModel):
@@ -107,9 +125,24 @@ class SpreadSettings(ConfigModel):
     volatility_window: int = Field(gt=1)
     volatility_floor: float = Field(ge=0)
     volatility_scale: float = Field(gt=0)
+    reference_vol: float = Field(gt=0)
+    vol_floor: float = Field(gt=0)
+    vol_cap: float = Field(gt=0)
+    ewma_lambda: float = Field(gt=0, lt=1)
     default_quote_size: int = Field(gt=0)
     size_factor_scale: float = Field(ge=0)
+    size_alpha: float = Field(ge=0)
     inventory_skew_bps: float = Field(ge=0)
+    fair_value_drift_cap_bps: float = Field(ge=0)
+    quote_validity_ms: int = Field(gt=0)
+    basket_execution_cost_bps: float = Field(ge=0)
+
+    @model_validator(mode="after")
+    def vol_caps_must_be_ordered(self) -> "SpreadSettings":
+        """Ensure volatility multiplier clamps are sensible."""
+        if self.vol_cap < self.vol_floor:
+            raise ValueError("vol_cap must be greater than or equal to vol_floor")
+        return self
 
 
 class RFQSettings(ConfigModel):
@@ -118,6 +151,10 @@ class RFQSettings(ConfigModel):
     validity_ms: int = Field(gt=0)
     last_look_tolerance_bps: float = Field(gt=0)
     size_impact_scale: float = Field(ge=0)
+    size_impact_alpha: float = Field(ge=0)
+    size_impact_gamma: float = Field(gt=0)
+    base_rfq_half_spread_bps: dict[LiquidityTier, float]
+    client_tier_multipliers: dict[ClientTier, float]
     timeout_scan_ms: int = Field(gt=0)
 
 

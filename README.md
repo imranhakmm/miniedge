@@ -7,16 +7,16 @@ Board blotter all run locally with deterministic synthetic data.
 
 ## Current Milestone
 
-M1 builds the foundation:
+M2 builds the market-data and pricing core:
 
-- Shared pydantic schemas for market data, pricing, RFQ, trade, booking, risk, and configuration.
-- An `AbstractBus` with in-process and Redis pub/sub implementations.
-- Typed reference-data and settings loaders from YAML.
-- Structured JSON logging, correlation IDs, and latency stamps.
-- Foundation tests for schemas, refdata, and the in-process bus.
+- Deterministic correlated constituent and FX ticks from a seeded factor model.
+- Synthetic ETF tape prices with a mean-reverting premium/discount process.
+- Incremental ETF iNAV revaluation with FX conversion and staleness metrics.
+- Fair value, decomposed quote spreads, inventory skew wiring, RFQ pricing, and AP create/redeem signals.
+- A bus-driven pricing demo via `make pricing-demo`.
 
-Later milestones add market-data simulation, pricing, AMM, RFQ, booking, risk,
-the Streamlit blotter, scenario harness, and analytics reports.
+Later milestones add AMM venue simulation, RFQ gateway, booking, risk feedback,
+client simulation, the Streamlit blotter, scenario harness, and analytics reports.
 
 ## Quick Start
 
@@ -24,6 +24,7 @@ the Streamlit blotter, scenario harness, and analytics reports.
 make install
 make test
 make lint
+make pricing-demo
 ```
 
 ## Scenario Menu

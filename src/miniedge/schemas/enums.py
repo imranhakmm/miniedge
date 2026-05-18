@@ -11,6 +11,14 @@ class LiquidityTier(StrEnum):
     TIER_3 = "tier_3"
 
 
+class InstrumentKind(StrEnum):
+    """Kind of instrument represented by a market-data tick."""
+
+    CONSTITUENT = "CONSTITUENT"
+    ETF = "ETF"
+    FX = "FX"
+
+
 class ClientTier(StrEnum):
     """Client relationship tier used by RFQ spread multipliers."""
 
@@ -77,3 +85,4 @@ class CreationRedemptionAction(StrEnum):
 
     CREATE = "CREATE"
     REDEEM = "REDEEM"
+    NONE = "NONE"

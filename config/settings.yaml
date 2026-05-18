@@ -1,9 +1,18 @@
 market_data:
   tick_rate_hz: 20.0
+  trading_day_seconds: 23400.0
   drift_bps_per_day: 1.0
   market_vol_bps_per_sqrt_day: 85.0
   idiosyncratic_vol_bps_per_sqrt_day: 45.0
+  beta_min: 0.75
+  beta_max: 1.25
+  idiosyncratic_vol_min_bps: 20.0
+  idiosyncratic_vol_max_bps: 65.0
+  fx_vol_bps_per_sqrt_day: 25.0
   default_spread_bps: 2.0
+  etf_tape_spread_bps: 2.5
+  etf_premium_mean_reversion: 8.0
+  etf_premium_vol_bps_per_sqrt_day: 18.0
 spread:
   base_spread_bps:
     tier_1: 1.5
@@ -12,13 +21,31 @@ spread:
   volatility_window: 50
   volatility_floor: 1.0
   volatility_scale: 8.0
+  reference_vol: 0.00008
+  vol_floor: 0.60
+  vol_cap: 4.00
+  ewma_lambda: 0.94
   default_quote_size: 10000
   size_factor_scale: 0.60
+  size_alpha: 0.60
   inventory_skew_bps: 9.0
+  fair_value_drift_cap_bps: 2.0
+  quote_validity_ms: 750
+  basket_execution_cost_bps: 1.25
 rfq:
   validity_ms: 3000
   last_look_tolerance_bps: 4.0
   size_impact_scale: 3.5
+  size_impact_alpha: 3.5
+  size_impact_gamma: 0.65
+  base_rfq_half_spread_bps:
+    tier_1: 2.5
+    tier_2: 5.5
+    tier_3: 11.0
+  client_tier_multipliers:
+    tier_1: 0.75
+    tier_2: 1.00
+    tier_3: 1.35
   timeout_scan_ms: 250
 booking:
   fat_finger_bps: 75.0

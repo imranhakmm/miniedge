@@ -44,3 +44,18 @@
 
 15. **What is the value of FIX-lite rendering?**  
     It connects the simulator to real street workflows while staying simple and inspectable.
+
+16. **How does MiniEdge keep iNAV fresh under bursty constituent flow?**
+    `INAVCalculator` builds a constituent-to-ETF index, so a tick in `MGA1` only revalues ETFs that actually hold `MGA1`; it does not rescan the universe.
+
+17. **Why can fair value differ from iNAV?**
+    iNAV is the exact latest basket valuation, but some legs can be stale. The fair-value model applies a capped market-factor drift adjustment as a freshness correction, not a directional forecast.
+
+18. **How does the spread decomposition help the desk?**
+    Each quote carries base spread, volatility, size, and inventory terms, so a trader can explain whether the market is wider because the ETF is illiquid, vol moved, size is large, or inventory is skewing the quote.
+
+19. **Why model ETF tape premium with an OU process?**
+    ETF prices usually track basket value but can trade rich or cheap temporarily. A mean-reverting OU premium creates realistic synthetic dislocations without letting the tape drift permanently away from iNAV.
+
+20. **How are AP creation/redemption economics represented?**
+    `compute_creation_redemption_signal` compares ETF tape mid to iNAV in basis points, subtracts AP fees plus basket execution cost, and emits `CREATE`, `REDEEM`, or `NONE` with estimated edge.

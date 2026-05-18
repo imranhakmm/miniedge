@@ -14,6 +14,7 @@ from miniedge.schemas.enums import (
     ClientTier,
     CreationRedemptionAction,
     HedgeType,
+    InstrumentKind,
     LiquidityTier,
     QuoteSide,
     RFQDecision,
@@ -22,7 +23,13 @@ from miniedge.schemas.enums import (
     TradeChannel,
 )
 from miniedge.schemas.marketdata import FxRate, MarketTick
-from miniedge.schemas.pricing import CreationRedemptionSignal, INAVSnapshot, Quote, SpreadBreakdown
+from miniedge.schemas.pricing import (
+    CreationRedemptionSignal,
+    INAVSnapshot,
+    Quote,
+    RFQPriceResult,
+    SpreadBreakdown,
+)
 from miniedge.schemas.rfq import RFQDecisionRequest, RFQRequest, RFQResponse
 from miniedge.schemas.risk import InventoryState, PositionSnapshot
 from miniedge.schemas.trading import Trade
@@ -41,6 +48,7 @@ __all__ = [
     "HedgeType",
     "INAVSnapshot",
     "InstrumentConfig",
+    "InstrumentKind",
     "InstrumentUniverse",
     "InventoryState",
     "LatencyStamp",
@@ -51,6 +59,7 @@ __all__ = [
     "QuoteSide",
     "RFQDecision",
     "RFQDecisionRequest",
+    "RFQPriceResult",
     "RFQRequest",
     "RFQResponse",
     "RFQStatus",

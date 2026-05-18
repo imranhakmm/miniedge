@@ -16,7 +16,7 @@ def main() -> None:
     """Render the current foundation state for the Edge Board."""
     st.set_page_config(page_title="MiniEdge Edge Board", layout="wide")
     st.title("MiniEdge Edge Board")
-    st.caption("M1 foundation view: reference data, client tiers, and runtime settings.")
+    st.caption("M2 foundation and pricing view: reference data, client tiers, and runtime settings.")
 
     instruments = load_instruments(PROJECT_ROOT / "config" / "instruments.yaml")
     clients = load_clients(PROJECT_ROOT / "config" / "clients.yaml")

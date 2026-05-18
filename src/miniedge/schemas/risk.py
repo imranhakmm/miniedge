@@ -12,11 +12,31 @@ class InventoryState(EventEnvelope):
     """Per-ETF inventory state feeding quote skew."""
 
     etf: str
-    net_quantity: int
-    inventory_limit: int = Field(gt=0)
-    limit_utilisation: float
-    inventory_skew: float
-    event_time: datetime = Field(default_factory=utc_now)
+    net_qty: int = 0
+    limit: int = Field(gt=0)
+    utilisation: float = 0.0
+    inventory_skew: float = 0.0
+    ts: datetime = Field(default_factory=utc_now)
+
+    @property
+    def net_quantity(self) -> int:
+        """Backward-compatible alias for net ETF inventory."""
+        return self.net_qty
+
+    @property
+    def inventory_limit(self) -> int:
+        """Backward-compatible alias for the ETF inventory limit."""
+        return self.limit
+
+    @property
+    def limit_utilisation(self) -> float:
+        """Backward-compatible alias for limit usage."""
+        return self.utilisation
+
+    @property
+    def event_time(self) -> datetime:
+        """Backward-compatible event timestamp alias."""
+        return self.ts
 
 
 class PositionSnapshot(EventEnvelope):

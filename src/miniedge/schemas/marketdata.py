@@ -6,16 +6,24 @@ from pydantic import Field, model_validator
 
 from miniedge.common.time import utc_now
 from miniedge.schemas.base import EventEnvelope
+from miniedge.schemas.enums import InstrumentKind
 
 
 class MarketTick(EventEnvelope):
     """Synthetic constituent quote tick used to revalue ETF baskets."""
 
     ticker: str
+    instrument_kind: InstrumentKind = InstrumentKind.CONSTITUENT
     bid: float = Field(gt=0)
     ask: float = Field(gt=0)
     currency: str = Field(min_length=3, max_length=3)
-    event_time: datetime = Field(default_factory=utc_now)
+    ts: datetime = Field(default_factory=utc_now)
+    market_factor: float | None = None
+
+    @property
+    def event_time(self) -> datetime:
+        """Backward-compatible event timestamp alias."""
+        return self.ts
 
     @property
     def mid(self) -> float:
@@ -33,12 +41,21 @@ class MarketTick(EventEnvelope):
 class FxRate(EventEnvelope):
     """Synthetic FX mid rate converting basket currency into ETF listing currency."""
 
+    pair: str
     base_currency: str = Field(min_length=3, max_length=3)
     quote_currency: str = Field(min_length=3, max_length=3)
     rate: float = Field(gt=0)
-    event_time: datetime = Field(default_factory=utc_now)
+    ts: datetime = Field(default_factory=utc_now)
 
     @property
-    def pair(self) -> str:
-        """Return the conventional FX pair name."""
-        return f"{self.base_currency}{self.quote_currency}"
+    def event_time(self) -> datetime:
+        """Backward-compatible event timestamp alias."""
+        return self.ts
+
+    @model_validator(mode="after")
+    def pair_must_match_currencies(self) -> "FxRate":
+        """Keep the compact pair field consistent with its component currencies."""
+        expected = f"{self.base_currency}{self.quote_currency}"
+        if self.pair != expected:
+            raise ValueError(f"pair must equal {expected}")
+        return self
