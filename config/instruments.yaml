@@ -1,0 +1,146 @@
+instruments:
+  - symbol: MEGA
+    name: MiniEdge Mega Cap 50
+    active: true
+    listing_currency: USD
+    liquidity_tier: tier_1
+    creation_unit_size: 50000
+    adv_shares: 9500000
+    max_clip_size: 750000
+    inventory_limit: 1500000
+    cash_component: 1250.0
+    ap_creation_fee_bps: 1.2
+    ap_redemption_fee_bps: 1.5
+    basket:
+      - { ticker: MGA1, shares_per_unit: 6200.0, currency: USD, initial_price: 101.25 }
+      - { ticker: MGA2, shares_per_unit: 5400.0, currency: USD, initial_price: 88.10 }
+      - { ticker: MGA3, shares_per_unit: 4700.0, currency: USD, initial_price: 133.40 }
+      - { ticker: MGA4, shares_per_unit: 5100.0, currency: USD, initial_price: 76.80 }
+      - { ticker: MGA5, shares_per_unit: 5800.0, currency: USD, initial_price: 94.30 }
+      - { ticker: MGA6, shares_per_unit: 4300.0, currency: USD, initial_price: 142.20 }
+  - symbol: TECH
+    name: MiniEdge Synthetic Technology
+    active: true
+    listing_currency: USD
+    liquidity_tier: tier_1
+    creation_unit_size: 50000
+    adv_shares: 7200000
+    max_clip_size: 600000
+    inventory_limit: 1100000
+    cash_component: -850.0
+    ap_creation_fee_bps: 1.8
+    ap_redemption_fee_bps: 2.0
+    basket:
+      - { ticker: TEC1, shares_per_unit: 3800.0, currency: USD, initial_price: 184.10 }
+      - { ticker: TEC2, shares_per_unit: 4200.0, currency: USD, initial_price: 151.20 }
+      - { ticker: TEC3, shares_per_unit: 3600.0, currency: USD, initial_price: 203.50 }
+      - { ticker: TEC4, shares_per_unit: 5100.0, currency: USD, initial_price: 97.40 }
+      - { ticker: TEC5, shares_per_unit: 4400.0, currency: USD, initial_price: 119.80 }
+  - symbol: EURO
+    name: MiniEdge Euro Leaders
+    active: true
+    listing_currency: USD
+    liquidity_tier: tier_2
+    creation_unit_size: 50000
+    adv_shares: 2600000
+    max_clip_size: 250000
+    inventory_limit: 650000
+    cash_component: 620.0
+    ap_creation_fee_bps: 3.0
+    ap_redemption_fee_bps: 3.4
+    basket:
+      - { ticker: EUR1, shares_per_unit: 7200.0, currency: EUR, initial_price: 62.40 }
+      - { ticker: EUR2, shares_per_unit: 6800.0, currency: EUR, initial_price: 58.10 }
+      - { ticker: EUR3, shares_per_unit: 5900.0, currency: EUR, initial_price: 74.80 }
+      - { ticker: EUR4, shares_per_unit: 5200.0, currency: EUR, initial_price: 83.30 }
+      - { ticker: EUR5, shares_per_unit: 6100.0, currency: EUR, initial_price: 49.70 }
+  - symbol: UKDV
+    name: MiniEdge UK Dividend
+    active: true
+    listing_currency: GBP
+    liquidity_tier: tier_2
+    creation_unit_size: 50000
+    adv_shares: 1800000
+    max_clip_size: 180000
+    inventory_limit: 500000
+    cash_component: 480.0
+    ap_creation_fee_bps: 3.2
+    ap_redemption_fee_bps: 3.6
+    basket:
+      - { ticker: UKD1, shares_per_unit: 8500.0, currency: GBP, initial_price: 42.10 }
+      - { ticker: UKD2, shares_per_unit: 7900.0, currency: GBP, initial_price: 38.40 }
+      - { ticker: UKD3, shares_per_unit: 6300.0, currency: GBP, initial_price: 51.20 }
+      - { ticker: UKD4, shares_per_unit: 5600.0, currency: GBP, initial_price: 59.90 }
+      - { ticker: UKD5, shares_per_unit: 7200.0, currency: GBP, initial_price: 33.50 }
+  - symbol: JAPN
+    name: MiniEdge Japan Exporters
+    active: true
+    listing_currency: USD
+    liquidity_tier: tier_2
+    creation_unit_size: 50000
+    adv_shares: 2200000
+    max_clip_size: 220000
+    inventory_limit: 600000
+    cash_component: 18000.0
+    ap_creation_fee_bps: 3.4
+    ap_redemption_fee_bps: 3.8
+    basket:
+      - { ticker: JPN1, shares_per_unit: 1800.0, currency: JPY, initial_price: 10500.0 }
+      - { ticker: JPN2, shares_per_unit: 2200.0, currency: JPY, initial_price: 8400.0 }
+      - { ticker: JPN3, shares_per_unit: 1600.0, currency: JPY, initial_price: 12600.0 }
+      - { ticker: JPN4, shares_per_unit: 2500.0, currency: JPY, initial_price: 6900.0 }
+      - { ticker: JPN5, shares_per_unit: 1900.0, currency: JPY, initial_price: 9800.0 }
+  - symbol: EMKT
+    name: MiniEdge Emerging Markets
+    active: true
+    listing_currency: USD
+    liquidity_tier: tier_3
+    creation_unit_size: 50000
+    adv_shares: 850000
+    max_clip_size: 90000
+    inventory_limit: 250000
+    cash_component: -1250.0
+    ap_creation_fee_bps: 6.0
+    ap_redemption_fee_bps: 6.5
+    basket:
+      - { ticker: EMG1, shares_per_unit: 9300.0, currency: USD, initial_price: 24.20 }
+      - { ticker: EMG2, shares_per_unit: 8400.0, currency: USD, initial_price: 28.60 }
+      - { ticker: EMG3, shares_per_unit: 7600.0, currency: USD, initial_price: 31.40 }
+      - { ticker: EMG4, shares_per_unit: 10100.0, currency: USD, initial_price: 19.80 }
+      - { ticker: EMG5, shares_per_unit: 6700.0, currency: USD, initial_price: 36.70 }
+  - symbol: BOND
+    name: MiniEdge Global Bond
+    active: true
+    listing_currency: USD
+    liquidity_tier: tier_1
+    creation_unit_size: 50000
+    adv_shares: 5300000
+    max_clip_size: 500000
+    inventory_limit: 1200000
+    cash_component: 2200.0
+    ap_creation_fee_bps: 1.0
+    ap_redemption_fee_bps: 1.0
+    basket:
+      - { ticker: BND1, shares_per_unit: 9800.0, currency: USD, initial_price: 48.10 }
+      - { ticker: BND2, shares_per_unit: 10200.0, currency: USD, initial_price: 51.30 }
+      - { ticker: BND3, shares_per_unit: 8700.0, currency: EUR, initial_price: 44.80 }
+      - { ticker: BND4, shares_per_unit: 9100.0, currency: GBP, initial_price: 39.60 }
+      - { ticker: BND5, shares_per_unit: 7600.0, currency: USD, initial_price: 56.20 }
+  - symbol: MINE
+    name: MiniEdge Miners and Materials
+    active: true
+    listing_currency: USD
+    liquidity_tier: tier_3
+    creation_unit_size: 50000
+    adv_shares: 760000
+    max_clip_size: 80000
+    inventory_limit: 225000
+    cash_component: 300.0
+    ap_creation_fee_bps: 6.4
+    ap_redemption_fee_bps: 6.8
+    basket:
+      - { ticker: MIN1, shares_per_unit: 5200.0, currency: USD, initial_price: 71.40 }
+      - { ticker: MIN2, shares_per_unit: 6100.0, currency: USD, initial_price: 55.20 }
+      - { ticker: MIN3, shares_per_unit: 7300.0, currency: CAD, initial_price: 46.80 }
+      - { ticker: MIN4, shares_per_unit: 4900.0, currency: AUD, initial_price: 63.10 }
+      - { ticker: MIN5, shares_per_unit: 5800.0, currency: USD, initial_price: 52.90 }

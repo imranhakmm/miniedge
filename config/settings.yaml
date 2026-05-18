@@ -1,0 +1,31 @@
+market_data:
+  tick_rate_hz: 20.0
+  drift_bps_per_day: 1.0
+  market_vol_bps_per_sqrt_day: 85.0
+  idiosyncratic_vol_bps_per_sqrt_day: 45.0
+  default_spread_bps: 2.0
+spread:
+  base_spread_bps:
+    tier_1: 1.5
+    tier_2: 3.5
+    tier_3: 7.5
+  volatility_window: 50
+  volatility_floor: 1.0
+  volatility_scale: 8.0
+  default_quote_size: 10000
+  size_factor_scale: 0.60
+  inventory_skew_bps: 9.0
+rfq:
+  validity_ms: 3000
+  last_look_tolerance_bps: 4.0
+  size_impact_scale: 3.5
+  timeout_scan_ms: 250
+booking:
+  fat_finger_bps: 75.0
+  settlement_currencies: [USD, EUR, GBP, JPY, CAD, AUD]
+  sqlite_path: data/miniedge.sqlite
+risk:
+  publish_interval_ms: 250
+  desk_loss_limit: 250000.0
+latency:
+  warn_threshold_ms: 50

@@ -1,0 +1,153 @@
+"""Pydantic configuration models for refdata and runtime settings."""
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from miniedge.schemas.enums import ClientTier, LiquidityTier
+
+
+class ConfigModel(BaseModel):
+    """Strict base model for YAML-backed configuration."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class BasketLegConfig(ConfigModel):
+    """One constituent leg in an ETF creation unit basket."""
+
+    ticker: str
+    shares_per_unit: float = Field(gt=0)
+    currency: str = Field(min_length=3, max_length=3)
+    initial_price: float = Field(gt=0)
+
+
+class InstrumentConfig(ConfigModel):
+    """ETF instrument configuration used by pricing, booking, and risk."""
+
+    symbol: str
+    name: str
+    active: bool
+    listing_currency: str = Field(min_length=3, max_length=3)
+    liquidity_tier: LiquidityTier
+    creation_unit_size: int = Field(gt=0)
+    adv_shares: int = Field(gt=0)
+    max_clip_size: int = Field(gt=0)
+    inventory_limit: int = Field(gt=0)
+    cash_component: float
+    ap_creation_fee_bps: float = Field(ge=0)
+    ap_redemption_fee_bps: float = Field(ge=0)
+    basket: tuple[BasketLegConfig, ...]
+
+    @model_validator(mode="after")
+    def basket_must_be_tradeable(self) -> "InstrumentConfig":
+        """Ensure the ETF has enough constituents to produce meaningful iNAV."""
+        if len(self.basket) < 5:
+            raise ValueError("ETF baskets must contain at least five constituents")
+        if self.max_clip_size > self.adv_shares:
+            raise ValueError("max clip size must not exceed ADV")
+        return self
+
+
+class InstrumentUniverse(ConfigModel):
+    """All configured ETFs available to the simulator."""
+
+    instruments: tuple[InstrumentConfig, ...]
+
+    @model_validator(mode="after")
+    def symbols_must_be_unique(self) -> "InstrumentUniverse":
+        """Prevent duplicate ETF symbols from creating ambiguous routing."""
+        symbols = [instrument.symbol for instrument in self.instruments]
+        if len(symbols) != len(set(symbols)):
+            raise ValueError("instrument symbols must be unique")
+        if len(self.instruments) < 8:
+            raise ValueError("at least eight ETFs are required")
+        return self
+
+
+class ClientConfig(ConfigModel):
+    """Client credit and pricing relationship data."""
+
+    client_id: str
+    display_name: str
+    tier: ClientTier
+    credit_limit: float = Field(gt=0)
+    spread_multiplier: float = Field(gt=0)
+    active: bool = True
+
+
+class ClientRoster(ConfigModel):
+    """Configured RFQ clients."""
+
+    clients: tuple[ClientConfig, ...]
+
+    @model_validator(mode="after")
+    def client_ids_must_be_unique(self) -> "ClientRoster":
+        """Prevent duplicate client IDs from corrupting credit checks."""
+        client_ids = [client.client_id for client in self.clients]
+        if len(client_ids) != len(set(client_ids)):
+            raise ValueError("client IDs must be unique")
+        if len(self.clients) < 10:
+            raise ValueError("at least ten clients are required")
+        return self
+
+
+class MarketDataSettings(ConfigModel):
+    """Synthetic feed controls for correlated constituent ticks and FX."""
+
+    tick_rate_hz: float = Field(gt=0)
+    drift_bps_per_day: float
+    market_vol_bps_per_sqrt_day: float = Field(gt=0)
+    idiosyncratic_vol_bps_per_sqrt_day: float = Field(gt=0)
+    default_spread_bps: float = Field(gt=0)
+
+
+class SpreadSettings(ConfigModel):
+    """Named spread-model constants used by AMM and RFQ pricing."""
+
+    base_spread_bps: dict[LiquidityTier, float]
+    volatility_window: int = Field(gt=1)
+    volatility_floor: float = Field(ge=0)
+    volatility_scale: float = Field(gt=0)
+    default_quote_size: int = Field(gt=0)
+    size_factor_scale: float = Field(ge=0)
+    inventory_skew_bps: float = Field(ge=0)
+
+
+class RFQSettings(ConfigModel):
+    """RFQ lifecycle, last-look, and size-impact parameters."""
+
+    validity_ms: int = Field(gt=0)
+    last_look_tolerance_bps: float = Field(gt=0)
+    size_impact_scale: float = Field(ge=0)
+    timeout_scan_ms: int = Field(gt=0)
+
+
+class BookingSettings(ConfigModel):
+    """Booking controls for validation and persistence."""
+
+    fat_finger_bps: float = Field(gt=0)
+    settlement_currencies: tuple[str, ...]
+    sqlite_path: str
+
+
+class RiskSettings(ConfigModel):
+    """Risk publication and mark-to-market controls."""
+
+    publish_interval_ms: int = Field(gt=0)
+    desk_loss_limit: float = Field(gt=0)
+
+
+class LatencySettings(ConfigModel):
+    """Latency alert thresholds for service health and analytics."""
+
+    warn_threshold_ms: int = Field(gt=0)
+
+
+class Settings(ConfigModel):
+    """Top-level runtime settings loaded from `config/settings.yaml`."""
+
+    market_data: MarketDataSettings
+    spread: SpreadSettings
+    rfq: RFQSettings
+    booking: BookingSettings
+    risk: RiskSettings
+    latency: LatencySettings

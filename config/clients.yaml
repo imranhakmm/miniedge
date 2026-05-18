@@ -1,0 +1,61 @@
+clients:
+  - client_id: CITADEL_AM
+    display_name: Citadel Asset Management
+    tier: tier_1
+    credit_limit: 75000000.0
+    spread_multiplier: 0.75
+    active: true
+  - client_id: BLACKWOOD
+    display_name: Blackwood Global
+    tier: tier_1
+    credit_limit: 65000000.0
+    spread_multiplier: 0.80
+    active: true
+  - client_id: ALPHA_PENSION
+    display_name: Alpha Pension Trust
+    tier: tier_1
+    credit_limit: 50000000.0
+    spread_multiplier: 0.85
+    active: true
+  - client_id: NORTHSTAR
+    display_name: Northstar Capital
+    tier: tier_2
+    credit_limit: 30000000.0
+    spread_multiplier: 1.00
+    active: true
+  - client_id: RIVERBANK
+    display_name: Riverbank Treasury
+    tier: tier_2
+    credit_limit: 22000000.0
+    spread_multiplier: 1.05
+    active: true
+  - client_id: ATLAS_HF
+    display_name: Atlas Hedge Fund
+    tier: tier_2
+    credit_limit: 18000000.0
+    spread_multiplier: 1.10
+    active: true
+  - client_id: ORCHARD
+    display_name: Orchard Wealth
+    tier: tier_3
+    credit_limit: 8000000.0
+    spread_multiplier: 1.30
+    active: true
+  - client_id: BLUECREST_RETAIL
+    display_name: Bluecrest Retail Aggregator
+    tier: tier_3
+    credit_limit: 6000000.0
+    spread_multiplier: 1.35
+    active: true
+  - client_id: MERIDIAN
+    display_name: Meridian Family Office
+    tier: tier_3
+    credit_limit: 5000000.0
+    spread_multiplier: 1.40
+    active: true
+  - client_id: SANDSTONE
+    display_name: Sandstone Advisory
+    tier: tier_3
+    credit_limit: 4000000.0
+    spread_multiplier: 1.45
+    active: true
