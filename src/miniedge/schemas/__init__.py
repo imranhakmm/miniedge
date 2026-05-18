@@ -41,7 +41,13 @@ from miniedge.schemas.rfq import (
     RFQRequest,
     RFQResponse,
 )
-from miniedge.schemas.risk import InventoryState, PositionSnapshot
+from miniedge.schemas.risk import (
+    DeskRiskSnapshot,
+    InventoryState,
+    PnLBreakdown,
+    Position,
+    PositionSnapshot,
+)
 from miniedge.schemas.trading import BookLevel, BookSnapshot, CancelOrder, Order, OrderEvent, Trade
 
 __all__ = [
@@ -56,6 +62,7 @@ __all__ = [
     "ClientTier",
     "CreationRedemptionAction",
     "CreationRedemptionSignal",
+    "DeskRiskSnapshot",
     "EventEnvelope",
     "FxRate",
     "HedgeInstruction",
@@ -73,6 +80,8 @@ __all__ = [
     "OrderEvent",
     "OrderState",
     "OrderType",
+    "PnLBreakdown",
+    "Position",
     "PositionSnapshot",
     "Quote",
     "QuoteSide",

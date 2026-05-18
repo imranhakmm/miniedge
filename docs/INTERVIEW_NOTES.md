@@ -98,3 +98,27 @@
 
 33. **How is an RFQ traced end to end?**
     The `correlation_id` flows from `RFQRequest` to `RFQResponse`, `RFQDecision`, `RFQOutcome`, RFQ `Trade`, `BookingResult`, and `HedgeInstruction`.
+
+34. **How does the inventory feedback loop close?**
+    Booking emits `BOOKED`, Risk updates net position and publishes `InventoryState` on `risk.inventory`, and the M2 pricing engine already consumes that topic to refresh quotes with inventory skew.
+
+35. **Why does skew shift rather than widen the quote?**
+    Inventory is directional risk, not general uncertainty. A long desk shifts both bid and ask down to encourage sells and discourage buys while leaving `half_spread` unchanged.
+
+36. **How does MiniEdge split P&L?**
+    `spread_pnl` captures execution edge versus fair value, `adverse_selection_pnl` captures delayed markout after the fill, and `inventory_pnl` carries the residual mark-to-market from holding open risk.
+
+37. **What happens to VWAP and realised P&L on a position flip?**
+    `PositionKeeper` realises P&L on the closed quantity against the old VWAP, then rebases VWAP to the flip trade price for the residual position in the new direction.
+
+38. **What does `basket_risk` capture?**
+    It projects ETF notional exposure onto the synthetic market-factor beta used by market data. It is a simple factor-risk proxy, not a replacement for full constituent, FX, and sector risk.
+
+39. **How does the client simulator model price sensitivity?**
+    It computes effective spread versus fair value and uses a deterministic probability curve where wider spreads win fewer RFQs. Tier-1 clients are slightly more discerning.
+
+40. **Why does Risk, not AMM, own positions?**
+    AMM owns quote lifecycle and venue interaction. Risk consumes only booked trades, so positions reflect validated, persisted executions from both AMM and RFQ channels.
+
+41. **What bus-ordering issue did M5 handle?**
+    `RiskService` may see a booking result before its matching trade cache entry. It stores pending booked results and processes them when the trade arrives, avoiding a brittle topic-order assumption.

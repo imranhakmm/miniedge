@@ -6,7 +6,6 @@ from pathlib import Path
 
 from miniedge.refdata import load_clients, load_instruments
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 

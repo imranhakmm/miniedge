@@ -73,5 +73,20 @@ booking:
 risk:
   publish_interval_ms: 250
   desk_loss_limit: 250000.0
+  soft_utilisation_limit: 0.75
+  markout_horizon_steps: 3
+clientsim:
+  rfq_probability: 0.45
+  venue_flow_probability: 0.35
+  tier_1_weight: 3.0
+  tier_2_weight: 2.0
+  tier_3_weight: 1.0
+  min_size_adv_fraction: 0.001
+  max_size_adv_fraction: 0.015
+  base_acceptance: 0.88
+  spread_sensitivity: 55.0
+  tier_1_sensitivity_multiplier: 1.25
+  tier_2_sensitivity_multiplier: 1.00
+  tier_3_sensitivity_multiplier: 0.80
 latency:
   warn_threshold_ms: 50

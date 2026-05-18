@@ -203,6 +203,32 @@ class RiskSettings(ConfigModel):
 
     publish_interval_ms: int = Field(gt=0)
     desk_loss_limit: float = Field(gt=0)
+    soft_utilisation_limit: float = Field(gt=0, le=1)
+    markout_horizon_steps: int = Field(gt=0)
+
+
+class ClientSimSettings(ConfigModel):
+    """Deterministic client-flow controls for RFQs and venue orders."""
+
+    rfq_probability: float = Field(ge=0, le=1)
+    venue_flow_probability: float = Field(ge=0, le=1)
+    tier_1_weight: float = Field(gt=0)
+    tier_2_weight: float = Field(gt=0)
+    tier_3_weight: float = Field(gt=0)
+    min_size_adv_fraction: float = Field(gt=0)
+    max_size_adv_fraction: float = Field(gt=0)
+    base_acceptance: float = Field(ge=0, le=1)
+    spread_sensitivity: float = Field(gt=0)
+    tier_1_sensitivity_multiplier: float = Field(gt=0)
+    tier_2_sensitivity_multiplier: float = Field(gt=0)
+    tier_3_sensitivity_multiplier: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def size_fractions_must_be_ordered(self) -> "ClientSimSettings":
+        """Validate RFQ size draw bounds."""
+        if self.max_size_adv_fraction < self.min_size_adv_fraction:
+            raise ValueError("max_size_adv_fraction must be >= min_size_adv_fraction")
+        return self
 
 
 class LatencySettings(ConfigModel):
@@ -220,4 +246,5 @@ class Settings(ConfigModel):
     amm: AMMSettings
     booking: BookingSettings
     risk: RiskSettings
+    clientsim: ClientSimSettings
     latency: LatencySettings

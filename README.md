@@ -7,17 +7,15 @@ Board blotter all run locally with deterministic synthetic data.
 
 ## Current Milestone
 
-M4 builds the RFQ and booking layer:
+M5 closes the trading loop with risk and client flow:
 
-- A FastAPI RFQ gateway with quote lifecycle, expiry, explicit reject, accept, and last-look.
-- RFQ trades emitted on the shared `trades` topic with end-to-end correlation IDs.
-- A composable booking validation chain with one small check per control.
-- SQLite persistence for booked trades, booking exceptions, and hedge instructions.
-- Basket hedge generation for booked ETF trades.
-- Bus-driven demos via `make pricing-demo`, `make amm-demo`, and `make rfq-demo`.
+- A Risk service consumes booked trades and publishes positions, P&L, desk risk, and `InventoryState`.
+- The inventory-skew feedback loop is live: long inventory shifts bid/ask down without widening spread.
+- A deterministic client simulator generates price-sensitive RFQs and venue flow.
+- P&L is attributed into spread capture, adverse selection markout, and inventory P&L.
+- Bus-driven demos now include `make pricing-demo`, `make amm-demo`, `make rfq-demo`, and `make risk-demo`.
 
-Later milestones add risk feedback, client simulation, the Streamlit blotter,
-scenario harness, and analytics reports.
+The final milestone adds the Streamlit Edge Board, scenario harness, and analytics reports.
 
 ## Quick Start
 
@@ -28,6 +26,7 @@ make lint
 make pricing-demo
 make amm-demo
 make rfq-demo
+make risk-demo
 ```
 
 ## Scenario Menu

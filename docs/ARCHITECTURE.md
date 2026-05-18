@@ -115,3 +115,41 @@ correlation ids so M6 analytics and the Edge Board can query a single store.
 booking. The default basket hedge creates one constituent leg per ETF basket member,
 opposite the desk's ETF risk. A futures-proxy mode is available in config and records
 residual delta explicitly.
+
+## M5 Risk + Feedback Loop
+
+The Risk service in `src/miniedge/risk/service.py` consumes booked trades from
+`booking.results` and joins them back to the original `Trade` cached from the
+`trades` topic. It tolerates bus ordering by holding a pending booking result until
+the trade arrives. Position keeping lives in `positions.py`: desk buys increase net
+quantity, desk sells reduce it, VWAP updates when risk increases, and realised P&L
+is crystallised when a trade reduces or flips the open position.
+
+Inventory is published only when booked trades change position, not on every mark.
+That avoids a quote/inventory echo loop. Pricing already consumed `InventoryState`
+from M2, so M5 did not need a change to `pricing/spread.py`: a long desk publishes
+positive `net_qty`, pricing's existing spread model computes positive
+`inventory_skew`, and both bid and ask shift down. This attracts client sells,
+discourages more buys, and helps pull the book back toward flat without widening
+the quoted spread.
+
+P&L attribution in `risk/pnl.py` is intentionally explicit. `spread_pnl` is the
+edge captured at execution versus `fair_value_at_trade`. `adverse_selection_pnl`
+is a delayed markout using the configured markout horizon; it is negative when fair
+value moves against the desk after a fill. `inventory_pnl` is the residual
+mark-to-market effect of holding the remaining position after spread and markout
+terms. The terms reconcile to realised plus unrealised P&L with an explicit
+`residual_pnl` field.
+
+Desk aggregation emits `DeskRiskSnapshot` on `risk.desk`: total realised and
+unrealised P&L, gross and net exposure, the ETF with the worst inventory
+utilisation, and a simple `basket_risk` equal to ETF exposure projected onto the
+synthetic market-factor beta. This is not a full risk model; it is an interviewable
+single-factor exposure number that matches the market-data model.
+
+The client simulator in `src/miniedge/clientsim/simulator.py` gives the platform
+continuous deterministic load. It weights clients by tier, sizes RFQs as a fraction
+of ETF ADV, calls the RFQ gateway directly in in-process mode, and accepts quotes
+with a probability that falls as effective spread widens. It also coordinates
+venue flow through the M3 `SyntheticFlowGenerator`, so the same run exercises RFQ,
+AMM, booking, and risk.

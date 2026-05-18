@@ -1,4 +1,4 @@
-.PHONY: install test lint demo pricing-demo amm-demo rfq-demo blotter clean
+.PHONY: install test lint demo pricing-demo amm-demo rfq-demo risk-demo blotter clean
 
 install:
 	@if command -v uv >/dev/null 2>&1; then uv sync --extra dev; else python3 -m pip install -e ".[dev]"; fi
@@ -21,6 +21,9 @@ amm-demo:
 
 rfq-demo:
 	@if command -v uv >/dev/null 2>&1; then PYTHONPATH=src uv run python scripts/run_rfq_booking_demo.py --seed 7; else PYTHONPATH=src python3 scripts/run_rfq_booking_demo.py --seed 7; fi
+
+risk-demo:
+	@if command -v uv >/dev/null 2>&1; then PYTHONPATH=src uv run python scripts/run_risk_demo.py --seed 7 --steps 24 --speed 500; else PYTHONPATH=src python3 scripts/run_risk_demo.py --seed 7 --steps 24 --speed 500; fi
 
 blotter:
 	@if command -v uv >/dev/null 2>&1; then PYTHONPATH=src uv run streamlit run ui/blotter_app.py; else PYTHONPATH=src python3 -m streamlit run ui/blotter_app.py; fi

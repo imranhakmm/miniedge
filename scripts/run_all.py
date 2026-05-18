@@ -13,7 +13,6 @@ from pathlib import Path
 from miniedge.refdata import ReferenceData, load_clients, load_instruments, load_settings
 from miniedge.schemas import LiquidityTier
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
