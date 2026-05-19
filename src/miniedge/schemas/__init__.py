@@ -34,6 +34,7 @@ from miniedge.schemas.pricing import (
     RFQPriceResult,
     SpreadBreakdown,
 )
+from miniedge.schemas.reporting import EODReport, LatencyReport
 from miniedge.schemas.rfq import (
     RFQDecision,
     RFQDecisionRequest,
@@ -63,6 +64,7 @@ __all__ = [
     "CreationRedemptionAction",
     "CreationRedemptionSignal",
     "DeskRiskSnapshot",
+    "EODReport",
     "EventEnvelope",
     "FxRate",
     "HedgeInstruction",
@@ -73,6 +75,7 @@ __all__ = [
     "InstrumentKind",
     "InstrumentUniverse",
     "InventoryState",
+    "LatencyReport",
     "LatencyStamp",
     "LiquidityTier",
     "MarketTick",

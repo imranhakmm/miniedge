@@ -1,27 +1,39 @@
-"""Reference-data report for the current MiniEdge build."""
+"""Regenerate or display a MiniEdge scenario EOD report."""
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
-from miniedge.refdata import load_clients, load_instruments
+from miniedge.analytics import load_report
+from miniedge.harness import latest_run_dir, replay_scenario
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> None:
-    """Print a compact report over the configured ETFs and clients."""
-    instruments = load_instruments(PROJECT_ROOT / "config" / "instruments.yaml")
-    clients = load_clients(PROJECT_ROOT / "config" / "clients.yaml")
-    total_adv = sum(instrument.adv_shares for instrument in instruments.instruments)
-    total_credit = sum(client.credit_limit for client in clients.clients)
+    """Build a report from a saved event log, defaulting to the latest scenario run."""
+    parser = argparse.ArgumentParser(description="Generate a MiniEdge EOD report.")
+    parser.add_argument("--run-dir", type=Path, default=None)
+    parser.add_argument("--event-log", type=Path, default=None)
+    args = parser.parse_args()
 
-    print("MiniEdge reference-data report")
-    print(f"etf_count={len(instruments.instruments)}")
-    print(f"client_count={len(clients.clients)}")
-    print(f"total_configured_adv={total_adv}")
-    print(f"total_client_credit_limit={total_credit:,.2f}")
-    print("symbols=" + ",".join(instrument.symbol for instrument in instruments.instruments))
+    run_dir = args.run_dir or latest_run_dir()
+    event_log = args.event_log
+    if event_log is None:
+        if run_dir is None:
+            raise SystemExit("no scenario run found; run `make demo` first")
+        event_log = run_dir / "events.jsonl"
+    report = replay_scenario(event_log)
+    loaded = load_report(report.json_report_path)
+
+    print("MiniEdge EOD report")
+    print(f"scenario={loaded.scenario} seed={loaded.seed} run_id={loaded.run_id}")
+    print(f"booked={loaded.booked_trades} rejected={loaded.rejected_trades}")
+    print(f"rfq_capture_rate={loaded.rfq_capture_rate:.1%}")
+    print(f"json={loaded.json_report_path}")
+    print(f"markdown={loaded.markdown_report_path}")
+    print(f"duckdb={loaded.duckdb_path}")
 
 
 if __name__ == "__main__":

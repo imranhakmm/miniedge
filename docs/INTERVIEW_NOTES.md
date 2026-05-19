@@ -1,124 +1,100 @@
 # MiniEdge Interview Notes
 
-1. **Why put schemas in one shared package?**  
-   To avoid message drift between services. Every producer and consumer validates the same versioned contract.
+## Architecture & Messaging
 
-2. **Why support both Redis and in-process buses?**  
-   Redis mirrors multi-process deployment. The in-process bus makes deterministic debugging and scenario tests fast.
+1. **Why one shared schemas package?**
+   It prevents producer/consumer drift. Every service imports the same pydantic contracts from `src/miniedge/schemas`.
 
-3. **How is an RFQ traced end to end?**  
-   Every schema has a `correlation_id`, and each hop appends latency timestamps.
+2. **Why both Redis and in-process buses?**
+   Redis mirrors service deployment; `InProcessBus` gives deterministic debugging, tests, and scenario replay.
 
-4. **Why pydantic v2 for messages and config?**  
-   It gives typed validation at the boundaries, which is exactly where trading systems fail expensively.
+3. **How is a workflow traced?**
+   Messages carry `correlation_id` and latency stamps from tick/RFQ through quote, trade, booking, hedge, risk, and report.
 
-5. **Why not put service-specific models inside each service?**  
-   That creates accidental forks of the trade contract. A shared schema package keeps the platform honest.
+4. **Why is RFQ request/response while the rest is pub/sub?**
+   Clients need synchronous quote lifecycle answers; market data, quotes, trades, booking, and risk are naturally streaming events.
 
-6. **How does the validation chain stay extensible?**  
-   Each check will be a small object returning a pass/fail result; adding a control is composition, not surgery.
+## Pricing & iNAV
 
-7. **Why SQLAlchemy Core instead of ORM?**  
-   Booking is event-like and explicit SQL keeps schema, inserts, and migrations transparent.
+5. **How do you keep iNAV fresh under bursty constituent flow?**
+   `INAVCalculator` keeps latest prices and a constituent-to-ETF index, so one tick revalues only impacted ETFs.
 
-8. **Where does latency matter most?**  
-   Tick ingestion to quote refresh, RFQ quote to decision, and trade receipt to booking result.
+6. **Why can fair value differ from iNAV?**
+   iNAV is exact latest basket valuation; fair value adds a capped market-factor stale-basket correction, not a forecast.
 
-9. **How would you keep iNAV fresh under bursty flow?**  
-   Maintain latest constituent state in memory, revalue impacted ETFs incrementally, and mark staleness by constituent.
+7. **What is in the spread model?**
+   Base spread by liquidity tier, EWMA volatility multiplier, size factor, and inventory skew, all decomposed on `Quote`.
 
-10. **How do you prevent a stale quote being lifted?**  
-    Carry validity windows and staleness metrics, then pull or widen quotes when thresholds breach.
+8. **How do creation/redemption signals work?**
+   ETF tape premium/discount versus iNAV is compared with AP fees and basket execution cost; edge beyond cost emits `CREATE` or `REDEEM`.
 
-11. **What does inventory skew do?**  
-    It shifts both sides of a quote to lean the book back toward flat without simply widening every market.
+## Execution & Microstructure
 
-12. **Where would C++ help?**  
-    The basket revaluation hot loop and possibly venue matching, after Python profiling proves they dominate latency.
+9. **How is price-time priority implemented?**
+   `LimitOrderBook` keeps sorted price levels and FIFO queues. Marketable orders match best price first and fills occur at passive price.
 
-13. **Why deterministic synthetic data?**  
-    It makes demonstrations, regressions, and interview explanations reproducible without licensed feeds.
+10. **Why does modify lose queue position?**
+    AMM quote refresh is cancel plus new order, matching real queue-priority behaviour for meaningful changes.
 
-14. **How do you handle client-specific RFQ pricing?**  
-    Client tier and credit data are loaded from typed config and applied in the RFQ pricing path.
+11. **How does informed flow hurt the desk?**
+    Informed agents look ahead on the synthetic factor path, hitting/lifting stale quotes before fair value moves through them.
 
-15. **What is the value of FIX-lite rendering?**  
-    It connects the simulator to real street workflows while staying simple and inspectable.
+12. **How are stale quotes prevented?**
+    `AMMQuotingService` cancel-replaces old orders and pulls orders when quote validity or iNAV staleness breaches thresholds.
 
-16. **How does MiniEdge keep iNAV fresh under bursty constituent flow?**
-    `INAVCalculator` builds a constituent-to-ETF index, so a tick in `MGA1` only revalues ETFs that actually hold `MGA1`; it does not rescan the universe.
+## RFQ & Booking
 
-17. **Why can fair value differ from iNAV?**
-    iNAV is the exact latest basket valuation, but some legs can be stale. The fair-value model applies a capped market-factor drift adjustment as a freshness correction, not a directional forecast.
+13. **How is RFQ pricing different from AMM pricing?**
+    RFQs add size impact and client-tier multipliers to the current fair-value snapshot, then enforce short validity and last-look.
 
-18. **How does the spread decomposition help the desk?**
-    Each quote carries base spread, volatility, size, and inventory terms, so a trader can explain whether the market is wider because the ETF is illiquid, vol moved, size is large, or inventory is skewing the quote.
+14. **What does last-look protect against, and why is it sensitive?**
+    It rejects acceptances after fair value moves beyond tolerance. Clients dislike opaque asymmetric last-look, so MiniEdge makes it deterministic and tolerance-based.
 
-19. **Why model ETF tape premium with an OU process?**
-    ETF prices usually track basket value but can trade rich or cheap temporarily. A mean-reverting OU premium creates realistic synthetic dislocations without letting the tape drift permanently away from iNAV.
+15. **How does the validation chain stay extensible?**
+    Each check is a small object returning `ValidationResult`; the chain is ordered composition, not a monolithic function.
 
-20. **How are AP creation/redemption economics represented?**
-    `compute_creation_redemption_signal` compares ETF tape mid to iNAV in basis points, subtracts AP fees plus basket execution cost, and emits `CREATE`, `REDEEM`, or `NONE` with estimated edge.
+16. **Why short-circuit on first validation failure?**
+    It gives operations a single primary exception reason and avoids noisy downstream failures on already-invalid trades.
 
-21. **How is price-time priority implemented?**
-    `LimitOrderBook` keeps sorted bid/ask price levels and a FIFO deque per level. The best price matches first, and equal-price orders fill in arrival sequence.
+17. **Why SQLAlchemy Core?**
+    Booking is explicit event persistence. Core keeps inserts and schema visible without ORM lifecycle magic.
 
-22. **Why does modify lose queue position?**
-    The AMM service implements quote refresh as cancel plus new order. That is how many venues treat meaningful amendments, so a refreshed quote gives up its old FIFO priority.
+## Risk & Feedback
 
-23. **How does the desk lose to informed flow?**
-    `SyntheticFlowGenerator` can look ahead on the synthetic factor path. If fair value has moved before the desk cancel lands, informed market orders can hit a stale bid or lift a stale ask, producing worse edge versus fair value.
+18. **How does inventory skew close the loop?**
+    Booking confirms trades, Risk publishes `InventoryState`, and Pricing already consumes it to shift bid/ask toward inventory reduction.
 
-24. **How do cancel-replace and stale pulls protect the desk?**
-    `AMMQuotingService` cancels old bid/ask orders before posting new ones and runs a stale-quote puller that removes resting orders once validity expires or staleness is excessive.
+19. **Why does skew shift rather than widen?**
+    Inventory is directional pressure. A long book shifts both sides down; spread width is reserved for uncertainty and liquidity.
 
-25. **Why does the AMM service hold no positions?**
-    It owns quote lifecycle only. Trades are emitted by the venue, then later Booking and Risk will validate, persist, aggregate inventory, and feed skew back into pricing.
+20. **How does VWAP P&L handle flips?**
+    Closed quantity realises against old VWAP; residual quantity in the new direction is rebased at the flip trade price.
 
-26. **Where does venue latency bite?**
-    `VenueSimulator` delays order and cancel application by `amm.venue_latency_ms`. In that gap, fast flow can interact with a quote the AMM intended to cancel.
+21. **How is P&L attributed?**
+    `spread_pnl` is execution edge, `adverse_selection_pnl` is delayed markout, and `inventory_pnl` is residual mark-to-market.
 
-27. **How is RFQ pricing different from AMM pricing?**
-    RFQs call the pricing engine's synchronous `price_rfq`, which adds size impact and client-tier multipliers. AMM quotes are continuous venue quotes with default clip size and inventory skew.
+22. **Why does Risk, not AMM, own positions?**
+    AMM owns quote lifecycle. Risk consumes booked trades from both AMM and RFQ, so position state reflects validated executions.
 
-28. **What does last-look protect against, and why is it controversial?**
-    It protects the desk from a client accepting a stale quote after fair value moved. Clients dislike asymmetric last-look, so MiniEdge uses a transparent tolerance and applies it mechanically inside a short validity window.
+## Analytics & Observability
 
-29. **How does the validation chain stay extensible?**
-    Each check in `booking/validation.py` is an independent object returning `ValidationResult`. The chain is just ordered composition, so new controls can be inserted without rewriting existing checks.
+23. **What does the EOD report prove?**
+    It records scenario, seed, trades, capture rate, channel split, markout, inventory, P&L attribution, latency, and AP signals.
 
-30. **Why short-circuit validation on first failure?**
-    The first failure gives operations a clear primary reason, avoids misleading downstream checks, and mirrors how booking exception queues are usually triaged.
+24. **How does replay determinism work?**
+    The harness writes `events.jsonl`; replay rebuilds the same `EODReport` from that log with identical trades and P&L.
 
-31. **Why SQLAlchemy Core for booking persistence?**
-    Booking is explicit event persistence, not object navigation. SQLAlchemy Core keeps inserts and schema intent visible while avoiding ORM lifecycle magic.
+25. **What does the Edge Board show?**
+    AMM quotes, spread terms, venue depth, RFQ pipeline, trade blotter, positions, P&L attribution, creation/redemption, and latency.
 
-32. **Basket hedge or futures proxy?**
-    Basket hedging offsets ETF risk with one constituent leg per basket member and minimal residual delta. Futures proxy is simpler and cheaper operationally but leaves basis/residual risk.
+26. **Where would you profile first?**
+    Tick-to-quote and order-to-fill: `pricing/inav.py` for basket valuation and `amm/matching.py` for matching.
 
-33. **How is an RFQ traced end to end?**
-    The `correlation_id` flows from `RFQRequest` to `RFQResponse`, `RFQDecision`, `RFQOutcome`, RFQ `Trade`, `BookingResult`, and `HedgeInstruction`.
+## If I Had More Than 12 Hours
 
-34. **How does the inventory feedback loop close?**
-    Booking emits `BOOKED`, Risk updates net position and publishes `InventoryState` on `risk.inventory`, and the M2 pricing engine already consumes that topic to refresh quotes with inventory skew.
-
-35. **Why does skew shift rather than widen the quote?**
-    Inventory is directional risk, not general uncertainty. A long desk shifts both bid and ask down to encourage sells and discourage buys while leaving `half_spread` unchanged.
-
-36. **How does MiniEdge split P&L?**
-    `spread_pnl` captures execution edge versus fair value, `adverse_selection_pnl` captures delayed markout after the fill, and `inventory_pnl` carries the residual mark-to-market from holding open risk.
-
-37. **What happens to VWAP and realised P&L on a position flip?**
-    `PositionKeeper` realises P&L on the closed quantity against the old VWAP, then rebases VWAP to the flip trade price for the residual position in the new direction.
-
-38. **What does `basket_risk` capture?**
-    It projects ETF notional exposure onto the synthetic market-factor beta used by market data. It is a simple factor-risk proxy, not a replacement for full constituent, FX, and sector risk.
-
-39. **How does the client simulator model price sensitivity?**
-    It computes effective spread versus fair value and uses a deterministic probability curve where wider spreads win fewer RFQs. Tier-1 clients are slightly more discerning.
-
-40. **Why does Risk, not AMM, own positions?**
-    AMM owns quote lifecycle and venue interaction. Risk consumes only booked trades, so positions reflect validated, persisted executions from both AMM and RFQ channels.
-
-41. **What bus-ordering issue did M5 handle?**
-    `RiskService` may see a booking result before its matching trade cache entry. It stores pending booked results and processes them when the trade arrives, avoiding a brittle topic-order assumption.
+- Build the full multi-process Redis deployment for every service, not just the in-process harness and Docker smoke setup.
+- Move the iNAV and matching hot loops to C++ via `pybind11` after profiling proves they dominate latency.
+- Add multi-venue smart routing with venue-specific latency and fill quality.
+- Add a kill-switch/circuit-breaker that pulls all quotes on loss, stale basket, or data-quality breaches.
+- Extend risk from simple factor exposure to full constituent, FX, sector, and scenario Greeks.
+- Add Prometheus metrics and a proper service supervisor for production-style observability.

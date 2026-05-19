@@ -1,21 +1,13 @@
 # MiniEdge
 
-MiniEdge is a synthetic ETF electronic market-making and RFQ platform simulator.
-It is designed as an inspectable learning artifact for front-office Python work:
-market data, iNAV pricing, AMM quotes, RFQs, booking, risk, analytics, and an Edge
-Board blotter all run locally with deterministic synthetic data.
+MiniEdge is a deterministic, synthetic ETF electronic market-making and RFQ
+platform simulator. It models the core front-office workflow: synthetic market
+data, iNAV pricing, AMM quote streaming, a venue simulator, client RFQs, booking
+validation, hedging, risk, inventory-skew feedback, scenario replay, analytics,
+and a Streamlit Edge Board.
 
-## Current Milestone
-
-M5 closes the trading loop with risk and client flow:
-
-- A Risk service consumes booked trades and publishes positions, P&L, desk risk, and `InventoryState`.
-- The inventory-skew feedback loop is live: long inventory shifts bid/ask down without widening spread.
-- A deterministic client simulator generates price-sensitive RFQs and venue flow.
-- P&L is attributed into spread capture, adverse selection markout, and inventory P&L.
-- Bus-driven demos now include `make pricing-demo`, `make amm-demo`, `make rfq-demo`, and `make risk-demo`.
-
-The final milestone adds the Streamlit Edge Board, scenario harness, and analytics reports.
+Everything is local and synthetic: no real market data, no paid APIs, no exchange
+connectivity. A fixed `--seed` reproduces the same trades, P&L, and report.
 
 ## Quick Start
 
@@ -23,19 +15,61 @@ The final milestone adds the Streamlit Edge Board, scenario harness, and analyti
 make install
 make test
 make lint
-make pricing-demo
-make amm-demo
-make rfq-demo
-make risk-demo
+make demo
+make report
+make blotter
 ```
+
+`make demo` runs the full in-process pipeline for `calm_market` and prints paths to:
+
+- `events.jsonl` deterministic event log
+- `analytics.duckdb` queryable EOD store
+- `eod_report.json` structured report
+- `eod_report.md` readable report
+- `edge_state.json` snapshot used by the Edge Board
 
 ## Scenario Menu
 
-The scenario harness lands in M6 and will support:
+```bash
+make scenario SCENARIO=calm_market
+make scenario SCENARIO=vol_spike
+make scenario SCENARIO=inventory_squeeze
+make scenario SCENARIO=wide_basket_dislocation
+```
 
-- `calm_market`
-- `vol_spike`
-- `inventory_squeeze`
-- `wide_basket_dislocation`
+- `calm_market`: low vol, balanced flow, tight quotes, modest inventory.
+- `vol_spike`: higher realised basket vol, wider quotes, more adverse-selection pressure.
+- `inventory_squeeze`: one-sided client buying forces desk inventory and shows quote skew regulating exposure.
+- `wide_basket_dislocation`: constituent/tape dislocation fires creation/redemption signals and stale-pull behaviour.
 
-For the interview map, see `docs/LEARNING_MAP.md`.
+## Component Map
+
+- Market data: `src/miniedge/marketdata`
+- Pricing/iNAV/spreads/RFQ price: `src/miniedge/pricing`
+- AMM venue and matching: `src/miniedge/amm`
+- RFQ gateway: `src/miniedge/rfq`
+- Booking, validation, hedging: `src/miniedge/booking`
+- Risk and inventory feedback: `src/miniedge/risk`
+- Client simulator: `src/miniedge/clientsim`
+- Scenario harness and replay: `src/miniedge/harness`
+- Analytics and EOD report: `src/miniedge/analytics`
+- Edge Board: `ui/blotter_app.py`
+
+## Docker
+
+`docker-compose up` starts Redis and the Streamlit Edge Board container. The main
+trading-day composition is intentionally the deterministic in-process harness; it
+is the most complete path today. To run the scenario container as well:
+
+```bash
+docker-compose --profile scenario up --build
+```
+
+A true multi-process Redis deployment for every service is the next infrastructure
+step; the service bus contracts are already in place.
+
+## Interview Docs
+
+- `docs/ARCHITECTURE.md`: final system diagram, design decisions, latency and synthetic boundaries.
+- `docs/LEARNING_MAP.md`: BNPP job-description responsibilities mapped to concrete files.
+- `docs/INTERVIEW_NOTES.md`: concise Q&A grouped by architecture, pricing, execution, RFQ/booking, risk, analytics, and next steps.

@@ -8,3 +8,26 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+  edge-board:
+    build: .
+    command: streamlit run ui/blotter_app.py --server.address 0.0.0.0 --server.port 8501
+    environment:
+      PYTHONPATH: /app/src
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      redis:
+        condition: service_healthy
+  scenario-runner:
+    build: .
+    command: python scripts/run_all.py --scenario calm_market --seed 7 --minutes 1 --speed 1000
+    environment:
+      PYTHONPATH: /app/src
+    profiles: ["scenario"]
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      redis:
+        condition: service_healthy

@@ -97,12 +97,12 @@ class RiskService:
         self._pnl.mark(etf, mark_price)
         return self._mark_messages_for_state(state, correlation_id)
 
-    def inventory_state(self, etf: str, correlation_id: str) -> InventoryState:
+    def inventory_state(self, etf: str, correlation_id: str, *, warn: bool = True) -> InventoryState:
         """Compute signed, clamped inventory utilisation for one ETF."""
         instrument = self._refdata.get_instrument(etf)
         state = self._positions.get(etf)
         utilisation = clamp(state.net_qty / instrument.inventory_limit, -1.0, 1.0)
-        if abs(utilisation) >= self._settings.risk.soft_utilisation_limit:
+        if warn and abs(utilisation) >= self._settings.risk.soft_utilisation_limit:
             self._logger.warning(
                 "inventory_soft_limit",
                 etf=etf,
@@ -216,7 +216,7 @@ class RiskService:
             total_unrealised += state.unrealised_pnl
             gross_exposure += abs(exposure)
             net_exposure += exposure
-            utilisation = abs(self.inventory_state(state.etf, correlation_id).utilisation)
+            utilisation = abs(self.inventory_state(state.etf, correlation_id, warn=False).utilisation)
             if utilisation > worst_utilisation:
                 worst_utilisation = utilisation
                 worst_etf = state.etf
